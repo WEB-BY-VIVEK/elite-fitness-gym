@@ -497,7 +497,7 @@ export default function App() {
               <div className="aspect-[4/5] sm:aspect-video rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl relative shadow-[#CCFF00]/5">
                 <ImageComparisonSlider 
                    leftImage="https://images.unsplash.com/photo-1573879541250-58ae8b322b40?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-                   rightImage="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=1000&auto=format&fit=crop"
+                   rightImage="https://images.unsplash.com/flagged/photo-1568650247635-0e4af0ea4968?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
                    altLeft="Before Transformation"
                    altRight="After Transformation"
                    initialPosition={40}
