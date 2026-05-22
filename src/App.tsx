@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import TestimonialV2 from "@/src/components/ui/testimonial-v2";
 import FAQsThree from "@/src/components/ui/faqs-three";
@@ -279,12 +279,42 @@ export default function App() {
   const [showExitPopup, setShowExitPopup] = useState(false);
 
   useEffect(() => {
-    const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY < 0) setShowExitPopup(true);
+    const lastClosed = localStorage.getItem("popupLastClosed");
+    const twentyThreeMinutes = 23 * 60 * 1000; // 1,380,000 ms
+    const now = Date.now();
+
+    let initialTimer: any;
+    let repeatTimer: any;
+
+    const triggerPopup = () => {
+      setShowExitPopup(true);
     };
-    document.addEventListener("mouseleave", handleMouseLeave);
-    return () => document.removeEventListener("mouseleave", handleMouseLeave);
+
+    if (!lastClosed || (now - parseInt(lastClosed, 10) >= twentyThreeMinutes)) {
+      // Show offer popup after a short 1.5 second delay on page load
+      initialTimer = setTimeout(triggerPopup, 1500);
+    } else {
+      // Schedule the next trigger for the remaining time of 23 minutes
+      const timeElapsed = now - parseInt(lastClosed, 10);
+      const timeRemaining = twentyThreeMinutes - timeElapsed;
+      repeatTimer = setTimeout(triggerPopup, timeRemaining);
+    }
+
+    return () => {
+      clearTimeout(initialTimer);
+      clearTimeout(repeatTimer);
+    };
   }, []);
+
+  const handleClosePopup = () => {
+    setShowExitPopup(false);
+    localStorage.setItem("popupLastClosed", Date.now().toString());
+
+    // Schedule to trigger again after 23 minutes
+    setTimeout(() => {
+      setShowExitPopup(true);
+    }, 23 * 60 * 1000);
+  };
 
   return (
     <div id="home" className="min-h-screen bg-[#050505] text-white">
@@ -466,8 +496,8 @@ export default function App() {
               </div>
               <div className="aspect-[4/5] sm:aspect-video rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl relative shadow-[#CCFF00]/5">
                 <ImageComparisonSlider 
-                   leftImage="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000&auto=format&fit=crop&sat=-100"
-                   rightImage="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000&auto=format&fit=crop"
+                   leftImage="https://images.unsplash.com/photo-1573879541250-58ae8b322b40?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                   rightImage="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=1000&auto=format&fit=crop"
                    altLeft="Before Transformation"
                    altRight="After Transformation"
                    initialPosition={40}
@@ -614,15 +644,15 @@ export default function App() {
               className="bg-[#CCFF00] p-10 rounded-3xl max-w-md w-full relative text-black text-center shadow-[0_0_50px_rgba(204,255,0,0.4)]"
             >
               <button 
-                onClick={() => setShowExitPopup(false)}
+                onClick={handleClosePopup}
                 className="absolute top-4 right-4 p-2 hover:bg-black/10 rounded-full transition-colors"
               >
                 <X size={24} />
               </button>
-              <h2 className="text-5xl font-black italic uppercase leading-none mb-4">WAIT! <span className="opacity-40">DON'T GO</span></h2>
+              <h2 className="text-4xl sm:text-5xl font-black italic uppercase leading-none mb-4">EXCLUSIVE OFFER! <span className="opacity-40">⚡</span></h2>
               <p className="text-sm font-bold uppercase tracking-tight mb-8">Get Your Free 1-Day Trial Pass Instantly. Enter Your Details Now!</p>
               <button 
-                onClick={() => { setShowExitPopup(false); document.getElementById('appointment')?.scrollIntoView({ behavior: 'smooth' }); }}
+                onClick={() => { handleClosePopup(); document.getElementById('appointment')?.scrollIntoView({ behavior: 'smooth' }); }}
                 className="w-full bg-black text-white p-4 font-black uppercase text-sm rounded hover:scale-105 active:scale-95 transition-all shadow-xl"
               >
                 Claim Free Trial
